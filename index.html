@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Practice Tracker</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>DSA Practice Tracker</h1>
+      <p class="sub">Hashing · Arrays · Strings · Linked Lists · Stacks · Queues</p>
+    </div>
+    <div class="actions">
+      <button id="exportBtn" title="Download a backup of your progress">Export backup</button>
+      <label class="btn" title="Restore progress from a backup file">
+        Import backup <input type="file" id="importFile" accept=".json" hidden />
+      </label>
+      <button id="csvBtn">Download CSV</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="overall card">
+      <div class="overall-head">
+        <span id="overallText">0 / 0 solved</span>
+        <span id="overallPct">0%</span>
+      </div>
+      <div class="bar"><div id="overallBar" class="fill"></div></div>
+      <div class="levels" id="levelStats"></div>
+    </section>
+
+    <section class="topics" id="topicCards"></section>
+
+    <section class="filters card">
+      <input type="search" id="search" placeholder="Search by name or LC number" aria-label="Search problems" />
+      <select id="fTopic" aria-label="Filter by topic"><option value="">All topics</option></select>
+      <select id="fLevel" aria-label="Filter by level">
+        <option value="">All levels</option><option>Easy</option><option>Medium</option><option>Hard</option>
+      </select>
+      <select id="fStatus" aria-label="Filter by status">
+        <option value="">All statuses</option><option>Not started</option><option>In progress</option><option>Solved</option><option>Revise</option>
+      </select>
+      <span id="count" class="muted"></span>
+    </section>
+
+    <section class="card table-wrap">
+      <table>
+        <thead>
+          <tr><th>LC #</th><th>Problem</th><th>Topic</th><th>Level</th><th>Status</th><th>Solved on</th><th>Notes</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="muted">Progress is saved in this browser. Use "Export backup" now and then, or to move to another device.</footer>
+
+  <script src="data/problems.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
