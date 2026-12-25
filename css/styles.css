@@ -42,6 +42,11 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: upp
 tr:last-child td { border-bottom: none; }
 td a { color: var(--accent); text-decoration: none; font-weight: 500; }
 td a:hover { text-decoration: underline; }
+.counter { display: flex; align-items: center; gap: 6px; }
+.counter button { width: 32px; height: 32px; padding: 0; font-size: 18px; color: var(--accent); }
+.counter button:disabled { opacity: .4; cursor: default; border-color: var(--border); }
+.counter output { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+td:nth-child(3) a { white-space: nowrap; }
 .lv-Easy { color: var(--easy); font-weight: 600; }
 .lv-Medium { color: var(--medium); font-weight: 600; }
 .lv-Hard { color: var(--hard); font-weight: 600; }

@@ -69,4 +69,15 @@ window.PROBLEMS = [
   ["Queues", 622, "Design Circular Queue", "Medium", "design-circular-queue"],
   ["Queues", 641, "Design Circular Deque", "Medium", "design-circular-deque"],
   ["Queues", 239, "Sliding Window Maximum", "Hard", "sliding-window-maximum"],
+
+  ["Graphs", 1791, "Find Center of Star Graph", "Easy", "find-center-of-star-graph"],
+  ["Graphs", 997, "Find the Town Judge", "Easy", "find-the-town-judge"],
+  ["Graphs", 1971, "Find if Path Exists in Graph", "Easy", "find-if-path-exists-in-graph"],
+  ["Graphs", 200, "Number of Islands", "Medium", "number-of-islands"],
+  ["Graphs", 133, "Clone Graph", "Medium", "clone-graph"],
+  ["Graphs", 994, "Rotting Oranges", "Medium", "rotting-oranges"],
+  ["Graphs", 207, "Course Schedule", "Medium", "course-schedule"],
+  ["Graphs", 743, "Network Delay Time", "Medium", "network-delay-time"],
+  ["Graphs", 127, "Word Ladder", "Hard", "word-ladder"],
+  ["Graphs", 1192, "Critical Connections in a Network", "Hard", "critical-connections-in-a-network"],
 ];

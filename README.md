@@ -1,6 +1,6 @@
 # DSA Practice Tracker
 
-A small static website for tracking 63 LeetCode problems across Hashing, Arrays, Strings, Linked Lists, Stacks and Queues.
+A small static website for tracking 73 LeetCode problems across Hashing, Arrays, Strings, Linked Lists, Stacks, Queues and Graphs.
 
 No build step and no server code: plain HTML, CSS and JavaScript.
 

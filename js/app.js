@@ -4,7 +4,7 @@
   const problems = window.PROBLEMS.map(([topic, id, title, level, slug]) => ({ topic, id, title, level, slug }));
   const topics = [...new Set(problems.map(p => p.topic))];
 
-  // progress: { [lcNumber]: { status, date, note } }
+  // progress: { [lcNumber]: { status, date, note, solves } }
   let progress = load();
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
@@ -12,7 +12,12 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch (e) { alert("Could not save progress in this browser."); }
   }
-  const get = id => progress[id] || { status: "Not started", date: "", note: "" };
+  function get(id) {
+    const entry = progress[id] || { status: "Not started", date: "", note: "" };
+    if (Number.isSafeInteger(entry.solves) && entry.solves >= 0) return entry;
+    // Older backups only recorded the current status.
+    return { ...entry, solves: entry.status === "Solved" ? 1 : 0 };
+  }
   function set(id, patch) {
     progress[id] = { ...get(id), ...patch };
     save();
@@ -56,12 +61,18 @@
         (!q || p.title.toLowerCase().includes(q) || String(p.id) === q);
     });
     $("count").textContent = `${list.length} shown`;
-    if (!list.length) { $("rows").innerHTML = `<tr><td colspan="7" class="empty">No problems match these filters.</td></tr>`; return; }
+    if (!list.length) { $("rows").innerHTML = `<tr><td colspan="9" class="empty">No problems match these filters.</td></tr>`; return; }
     $("rows").innerHTML = list.map(p => {
       const g = get(p.id);
       return `<tr data-id="${p.id}">
         <td>${p.id}</td>
         <td><a href="https://leetcode.com/problems/${esc(p.slug)}/" target="_blank" rel="noopener">${esc(p.title)}</a></td>
+        <td><a href="https://leetcode.com/problems/${esc(p.slug)}/" target="_blank" rel="noopener" aria-label="Open ${esc(p.title)} on LeetCode">Open ↗</a></td>
+        <td><div class="counter">
+          <button data-step="-1" aria-label="Remove one solve for ${esc(p.title)}" ${g.solves ? "" : "disabled"}>−</button>
+          <output aria-label="Times solved for ${esc(p.title)}">${g.solves}</output>
+          <button data-step="1" aria-label="Add one solve for ${esc(p.title)}">+</button>
+        </div></td>
         <td>${esc(p.topic)}</td>
         <td class="lv-${p.level}">${p.level}</td>
         <td><select class="st" data-v="${esc(g.status)}" aria-label="Status for ${esc(p.title)}">
@@ -75,18 +86,47 @@
   function renderAll() { renderStats(); renderRows(); }
 
   // Table edits
+  function updateRow(tr, patch) {
+    const id = tr.dataset.id;
+    set(id, patch);
+    const g = get(id);
+    const select = tr.querySelector(".st");
+    select.value = select.dataset.v = g.status;
+    tr.querySelector(".date").value = g.date;
+    tr.querySelector("output").value = g.solves;
+    tr.querySelector('[data-step="-1"]').disabled = !g.solves;
+    renderStats();
+    if ($("fStatus").value && $("fStatus").value !== g.status) renderRows();
+  }
+  $("rows").addEventListener("click", e => {
+    const button = e.target.closest("button[data-step]");
+    if (!button) return;
+    const tr = button.closest("tr");
+    const g = get(tr.dataset.id);
+    const step = Number(button.dataset.step);
+    const solves = g.solves + step;
+    if (solves < 0 || !Number.isSafeInteger(solves)) return;
+    const patch = { solves };
+    if (step > 0) {
+      patch.status = "Solved";
+      patch.date = today();
+    } else if (!solves) {
+      if (g.status === "Solved") patch.status = "Not started";
+      patch.date = "";
+    }
+    updateRow(tr, patch);
+  });
   $("rows").addEventListener("change", e => {
     const tr = e.target.closest("tr"); if (!tr) return;
     const id = tr.dataset.id;
     if (e.target.classList.contains("st")) {
       const status = e.target.value;
       const patch = { status };
-      if (status === "Solved" && !get(id).date) patch.date = today();
-      set(id, patch);
-      e.target.dataset.v = status;
-      if (patch.date) tr.querySelector(".date").value = patch.date;
-      renderStats();
-      if ($("fStatus").value) renderRows();
+      if (status === "Solved") {
+        patch.solves = get(id).solves || 1;
+        if (!get(id).date) patch.date = today();
+      }
+      updateRow(tr, patch);
     } else if (e.target.classList.contains("date")) {
       set(id, { date: e.target.value });
     }
@@ -135,10 +175,10 @@
   });
   $("csvBtn").addEventListener("click", () => {
     const q = v => `"${String(v).replace(/"/g, '""')}"`;
-    const lines = [["LC #", "Problem", "Topic", "Level", "Status", "Solved on", "Notes", "Link"].join(",")];
+    const lines = [["LC #", "Problem", "Topic", "Level", "Status", "Times solved", "Solved on", "Notes", "Link"].join(",")];
     problems.forEach(p => {
       const g = get(p.id);
-      lines.push([p.id, q(p.title), q(p.topic), p.level, q(g.status), g.date, q(g.note), `https://leetcode.com/problems/${p.slug}/`].join(","));
+      lines.push([p.id, q(p.title), q(p.topic), p.level, q(g.status), g.solves, g.date, q(g.note), `https://leetcode.com/problems/${p.slug}/`].join(","));
     });
     download(`dsa-progress-${today()}.csv`, lines.join("\n"), "text/csv");
   });
